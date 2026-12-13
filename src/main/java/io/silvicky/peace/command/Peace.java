@@ -3,15 +3,16 @@ package io.silvicky.peace.command;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.LiteralMessage;
-import com.mojang.brigadier.arguments.LongArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import io.silvicky.peace.StateSaver;
 import net.minecraft.commands.arguments.DimensionArgument;
+import net.minecraft.commands.arguments.LongArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.commands.arguments.coordinates.Vec3Argument;
-import net.minecraft.server.permissions.Permission;
-import net.minecraft.server.permissions.PermissionLevel;
+import net.minecraft.server.permissions.PermissionCheck;
+import net.minecraft.server.permissions.PermissionProviderCheck;
+import net.minecraft.server.permissions.Permissions;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.server.level.ServerLevel;
@@ -38,21 +39,21 @@ public class Peace {
     {
         dispatcher.register(
                 literal("peace")
-                        .requires(source -> source.permissions().hasPermission(new Permission.HasCommandLevel(PermissionLevel.GAMEMASTERS)))
+                        .requires(new PermissionProviderCheck<>(new PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
                         .executes(context->help(context.getSource()))
-                        .then(argument(TYPE, StringArgumentType.string())
-                                .then(argument(RADIUS, LongArgumentType.longArg())
-                                        .executes(ctx->updatePeace(StringArgumentType.getString(ctx,TYPE),LongArgumentType.getLong(ctx,RADIUS),ctx.getSource()))
+                        .then(argument(TYPE, StringArgument.string())
+                                .then(argument(RADIUS, LongArgument.longArg())
+                                        .executes(ctx->updatePeace(StringArgument.getString(ctx,TYPE),LongArgument.getLong(ctx,RADIUS),ctx.getSource()))
                                         .then(argument(CENTER, Vec3Argument.vec3())
-                                                .executes(ctx->updatePeace(StringArgumentType.getString(ctx,TYPE),LongArgumentType.getLong(ctx,RADIUS), Vec3Argument.getVec3(ctx,CENTER),ctx.getSource()))
+                                                .executes(ctx->updatePeace(StringArgument.getString(ctx,TYPE),LongArgument.getLong(ctx,RADIUS), Vec3Argument.getVec3(ctx,CENTER),ctx.getSource()))
                                                 .then(argument(DIMENSION, DimensionArgument.dimension())
-                                                        .executes(ctx->updatePeace(StringArgumentType.getString(ctx,TYPE),LongArgumentType.getLong(ctx,RADIUS), Vec3Argument.getVec3(ctx,CENTER), DimensionArgument.getDimension(ctx,DIMENSION),ctx.getSource()))))))
+                                                        .executes(ctx->updatePeace(StringArgument.getString(ctx,TYPE),LongArgument.getLong(ctx,RADIUS), Vec3Argument.getVec3(ctx,CENTER), DimensionArgument.getDimension(ctx,DIMENSION),ctx.getSource()))))))
                         .then(literal("list")
                                 .executes(ctx->listPeace(null,null,ctx.getSource()))
-                                .then(argument(TYPE, StringArgumentType.string())
-                                        .executes(ctx->listPeace(StringArgumentType.getString(ctx,TYPE),null,ctx.getSource()))
+                                .then(argument(TYPE, StringArgument.string())
+                                        .executes(ctx->listPeace(StringArgument.getString(ctx,TYPE),null,ctx.getSource()))
                                         .then(argument(DIMENSION, DimensionArgument.dimension())
-                                                .executes(ctx->listPeace(StringArgumentType.getString(ctx,TYPE), DimensionArgument.getDimension(ctx,DIMENSION),ctx.getSource()))))
+                                                .executes(ctx->listPeace(StringArgument.getString(ctx,TYPE), DimensionArgument.getDimension(ctx,DIMENSION),ctx.getSource()))))
                                 .then(argument(DIMENSION, DimensionArgument.dimension())
                                         .executes(ctx->listPeace(null, DimensionArgument.getDimension(ctx,DIMENSION),ctx.getSource())))));
     }
